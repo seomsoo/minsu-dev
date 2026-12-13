@@ -106,7 +106,7 @@ export const EventLoopStepper = () => {
           disabled={isFirst}
           className="text-text-secondary hover:text-text-primary cursor-pointer text-xs transition-colors disabled:cursor-default disabled:opacity-20"
         >
-          ← prev
+          prev
         </button>
 
         <div className="flex gap-1">
@@ -128,7 +128,7 @@ export const EventLoopStepper = () => {
           disabled={isLast}
           className="text-text-secondary hover:text-text-primary cursor-pointer text-xs transition-colors disabled:cursor-default disabled:opacity-20"
         >
-          next →
+          next
         </button>
       </div>
     </div>

@@ -96,9 +96,9 @@ export const ThemeProvider = ({ children }: { children: React.ReactNode }) => {
 
 옵션이 세 개 있는데,
 
-- `attribute="class"` — `<html>`에 `class="dark"`를 붙여주는 방식이다. Tailwind CSS가 이 클래스를 보고 다크모드 스타일을 적용한다
-- `defaultTheme="system"` — 처음 방문하면 OS 설정을 따라간다.
-- `disableTransitionOnChange` — 테마 바꿀 때 CSS transition을 잠깐 꺼서 색이 즉시 바뀌게 한다. 안 하면 전환 중간에 이상한 색이 섞여 보인다
+- `attribute="class"`: `<html>`에 `class="dark"`를 붙여주는 방식이다. Tailwind CSS가 이 클래스를 보고 다크모드 스타일을 적용한다
+- `defaultTheme="system"`: 처음 방문하면 OS 설정을 따라간다.
+- `disableTransitionOnChange`: 테마 바꿀 때 CSS transition을 잠깐 꺼서 색이 즉시 바뀌게 한다. 안 하면 전환 중간에 이상한 색이 섞여 보인다
 
 이제 Root Layout에서 이 Provider로 감싸주면 된다.
 
