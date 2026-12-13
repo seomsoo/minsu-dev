@@ -12,6 +12,8 @@ const posts = defineCollection({
       title: s.string().max(120),
       slug: s.slug('posts'),
       date: s.isodate(),
+      /** 발행 뒤 내용을 고친 날. 화면에는 보이지 않고 검색엔진용 메타데이터와 sitemap에만 쓴다 */
+      updated: s.isodate().optional(),
       description: s.string().max(300),
       category: s.enum(BLOG_CATEGORY_VALUES),
       tags: s.array(s.string()).default([]),

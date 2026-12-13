@@ -31,6 +31,8 @@ export function createBlogPostMetadata(post: Post): Metadata {
       description: post.description,
       type: 'article',
       publishedTime: post.date,
+      // 발행 뒤 고친 글만. 화면에는 보이지 않는다
+      ...(post.updated && { modifiedTime: post.updated }),
       url,
       images: [
         {
@@ -57,6 +59,7 @@ export function createBlogPostJsonLd(post: Post) {
     headline: post.title,
     description: post.description,
     datePublished: post.date,
+    ...(post.updated && { dateModified: post.updated }),
     author: {
       '@type': 'Person',
       ...AUTHOR,
