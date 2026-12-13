@@ -1,78 +1,41 @@
 import Link from 'next/link';
-import { PAWN_PARTS, PAWN_VIEWBOX } from './pawn-figure';
+import type { BlogSeries } from '@/lib/blog-series';
+import { PieceFigure } from './PieceFigure';
 
 /**
- * 블로그 목록 위의 시리즈 입구.
- * 오른쪽은 폰 분해도: 기술을 뜯어 안을 들여다보는 시리즈라는 뜻을 도면 한 장으로 보여 준다.
+ * 카테고리를 골랐을 때 블로그 목록 위의 시리즈 입구: 체스판 귀퉁이 한 조각.
+ * 판(SeriesRank)의 포스터 칸(4:5)은 세 칸이 나란할 때의 비율이라 가로로 긴 박스에 옮기면 어긋난다.
+ * 그래서 체스판의 원래 단위인 정사각형 칸 2×2를 박스 높이에 맞춰 오른쪽 끝에 두고,
+ * 말은 기울이지 않고 아래 칸에 세운다. 말 윗부분이 위의 검은 칸에 걸쳐 흰 말로 드러난다.
+ * 왼쪽에는 크고 자간 좁은 제목만 둔다. 마우스를 올리면(키보드로 고르면) 말이 벌어진다.
  */
-export function SeriesCard({ href, title }: { href: string; title: string }) {
+export function SeriesCard({ series }: { series: BlogSeries }) {
   return (
-    // 오른쪽 칸은 도면 전용 (Linear의 FIG 칸처럼 가는 세로선으로 나눈다). 휴대폰에서는 나누지 않는다
     <Link
-      href={href}
-      className="group border-border hover:border-text-primary/30 mb-10 grid grid-cols-[1fr_auto] border transition-colors duration-500 md:grid-cols-[1fr_13rem]"
+      href={series.href}
+      className="group text-text-primary border-text-primary relative mb-10 flex h-32 border md:h-50"
     >
-      {/* 이름표와 제목을 한 덩어리로 세로 가운데 */}
-      <div className="flex min-w-0 flex-col justify-center p-6 md:p-8">
-        <p className="text-text-secondary font-mono text-xs">series</p>
-        <h2 className="mt-2 text-lg font-semibold md:text-2xl">{title}</h2>
+      {/* 제목: 판의 칸 이름과 같은 글꼴을 한 단계 키운다 */}
+      <div className="flex min-w-0 flex-1 items-end px-4 pb-4 md:px-7 md:pb-6">
+        <h2 className="font-sans text-[1.4rem] leading-[1.05] font-extrabold tracking-[-0.05em] break-keep md:text-[2.5rem]">
+          {series.title}
+        </h2>
       </div>
-      <div className="md:border-border flex items-center justify-center pr-5 md:border-l md:py-5 md:pr-0">
-        <PawnFigure />
+      {/* 체스판 귀퉁이: 정사각형 칸 2×2. 오른쪽 위와 왼쪽 아래가 검은 칸이다.
+          왼쪽 세로선이 없으면 왼쪽 위 흰 칸이 제목 쪽과 이어져 검은 칸 두 개가 떠 보인다 */}
+      <div
+        aria-hidden
+        className="border-text-primary relative grid aspect-square h-full shrink-0 grid-cols-2 grid-rows-2 border-l"
+      >
+        <span />
+        <span className="bg-text-primary" />
+        <span className="bg-text-primary" />
+        <span />
+        {/* 말: 오른쪽 아래 흰 칸에 곧게 선다 */}
+        <div className="absolute inset-y-0 right-0 flex w-1/2 justify-center">
+          <PieceFigure piece={series.piece} className="h-full" />
+        </div>
       </div>
     </Link>
-  );
-}
-
-/*
- * 폰 분해도 (Linear의 FIG 도면처럼 가는 선으로 그린 입체 도면)
- * - 처음 보일 때: 벌어져 있던 받침·몸통·목 장식·머리가 한 번 조립된다 (휴대폰에서도 보인다)
- * - 마우스를 올리면: 축을 따라 벌어지고 가운데에 점선 중심축이 드러난다. "뜯어서 들여다본다"는 시리즈의 뜻
- * 각 부품은 배경색으로 채워 그려서 위 부품이 뒤의 선을 가린다.
- */
-function PawnFigure() {
-  return (
-    <svg
-      viewBox={PAWN_VIEWBOX}
-      aria-hidden
-      className="text-text-primary h-28 w-auto shrink-0 md:h-44"
-    >
-      {PAWN_PARTS.map((part, i) => (
-        <g
-          key={i}
-          style={{ ['--lift' as string]: `${-part.lift}px` }}
-          className="translate-y-0 [animation:pawn-assemble_1000ms_cubic-bezier(.22,1,.36,1)_250ms_backwards] [transition:translate_500ms_cubic-bezier(.22,1,.36,1)] group-hover:translate-y-(--lift) motion-reduce:animate-none motion-reduce:transition-none"
-        >
-          <path d={part.fill} className="fill-background" />
-          {part.lines.map((d, j) => (
-            <path
-              key={j}
-              d={d}
-              fill="none"
-              stroke="currentColor"
-              strokeOpacity={0.6}
-              strokeWidth={1}
-              strokeLinejoin="round"
-              vectorEffect="non-scaling-stroke"
-            />
-          ))}
-        </g>
-      ))}
-      {/* 조립 축: 벌어졌을 때만 부품들을 꿰뚫는 점선 중심축 (도면의 중심선) */}
-      <line
-        x1={0}
-        x2={0}
-        y1={PAWN_PARTS[0].top.y - PAWN_PARTS[0].lift}
-        y2={
-          PAWN_PARTS[PAWN_PARTS.length - 1].bottom.y -
-          PAWN_PARTS[PAWN_PARTS.length - 1].lift
-        }
-        stroke="currentColor"
-        strokeOpacity={0.45}
-        strokeDasharray="2 2.5"
-        vectorEffect="non-scaling-stroke"
-        className="opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-hover:delay-150"
-      />
-    </svg>
   );
 }

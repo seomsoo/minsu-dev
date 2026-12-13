@@ -2,6 +2,7 @@ import { Suspense } from 'react';
 import { TopNav } from '@/components/ui/TopNav';
 import { ScrollToTop } from '@/components/ui/ScrollToTop';
 import { CategoryFilter } from '@/components/blog/CategoryFilter';
+import { getVisibleCategories } from '@/lib/blog';
 import Link from 'next/link';
 
 export default function BlogLayout({
@@ -14,13 +15,13 @@ export default function BlogLayout({
       <TopNav />
       <div className="mx-auto max-w-3xl px-6 py-5 font-mono">
         {/* 휴대폰: blog. 아래 줄에 카테고리. 데스크탑: 오른쪽에, 넘치면 옆으로 밀어서 본다 */}
-        <div className="mb-10 flex flex-col gap-3 sm:flex-row sm:items-baseline sm:justify-between sm:gap-8">
+        <div className="mb-6 flex flex-col gap-3 sm:mb-10 sm:flex-row sm:items-baseline sm:justify-between sm:gap-8">
           <Link href={'/blog'} className="shrink-0 text-xl font-bold">
             blog.
           </Link>
           <div className="min-w-0">
             <Suspense>
-              <CategoryFilter />
+              <CategoryFilter categories={getVisibleCategories()} />
             </Suspense>
           </div>
         </div>

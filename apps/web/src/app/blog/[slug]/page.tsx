@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import {
-  WHY_SERIES,
   formatSeriesNumber,
+  getSeries,
   stripSeriesPrefix,
 } from '@/lib/blog-series';
 import { SeriesNavigation } from '@/components/blog/SeriesNavigation';
@@ -40,6 +40,7 @@ export default async function PostPage({ params }: PostPageProps) {
   const { slug } = await params;
   const post = getPostBySlug(slug);
   if (!post) notFound();
+  const series = post.series ? getSeries(post.series) : undefined;
 
   return (
     <>
@@ -52,12 +53,12 @@ export default async function PostPage({ params }: PostPageProps) {
       <article className="pb-5">
         <header className="mb-10">
           {/* 시리즈 이름과 번호만. 누르면 목차로 간다 (단계 제목은 목차에서 본다) */}
-          {post.series && post.seriesStage !== undefined && (
+          {series && post.seriesStage !== undefined && (
             <Link
-              href={WHY_SERIES.href}
+              href={series.href}
               className="text-text-secondary hover:text-text-primary mb-3 inline-flex items-baseline gap-3 font-mono text-xs transition-colors"
             >
-              {WHY_SERIES.title}
+              {series.title}
               <span className="tabular-nums">
                 {formatSeriesNumber(post.seriesStage, post.seriesOrder ?? 0)}
               </span>
@@ -86,7 +87,7 @@ export default async function PostPage({ params }: PostPageProps) {
           <MDXContent code={post.body} />
         </div>
       </article>
-      {post.series && <MarkSeriesRead slug={post.slug} />}
+      {post.series && <MarkSeriesRead series={post.series} slug={post.slug} />}
       <SeriesNavigation slug={post.slug} />
       <Comments />
       <TableOfContents />

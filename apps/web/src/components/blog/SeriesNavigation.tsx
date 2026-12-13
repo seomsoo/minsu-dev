@@ -1,8 +1,8 @@
 import Link from 'next/link';
 import { getSeriesNavigation } from '@/lib/blog';
 import {
-  WHY_SERIES,
   formatSeriesNumber,
+  getSeries,
   stripSeriesPrefix,
 } from '@/lib/blog-series';
 
@@ -15,7 +15,7 @@ export function SeriesNavigation({ slug }: { slug: string }) {
   const navigation = getSeriesNavigation(slug);
   if (!navigation) return null;
 
-  const { previous, next } = navigation;
+  const { series, previous, next } = navigation;
   const number = (post: { seriesStage?: number; seriesOrder?: number }) =>
     formatSeriesNumber(post.seriesStage ?? 0, post.seriesOrder ?? 0);
 
@@ -58,7 +58,7 @@ export function SeriesNavigation({ slug }: { slug: string }) {
           <span />
         )}
         <Link
-          href={WHY_SERIES.href}
+          href={getSeries(series).href}
           className="hover:text-text-primary shrink-0 transition-colors"
         >
           목차

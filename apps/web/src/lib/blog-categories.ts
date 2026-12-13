@@ -2,6 +2,8 @@ export const BLOG_CATEGORIES = [
   { label: 'thoughts', value: 'thoughts' },
   { label: 'dev', value: 'dev' },
   { label: 'frontend', value: 'frontend' },
+  { label: 'backend', value: 'backend' },
+  { label: 'ai', value: 'ai' },
 ] as const;
 
 export const BLOG_CATEGORY_VALUES = BLOG_CATEGORIES.map(

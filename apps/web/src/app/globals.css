@@ -164,7 +164,7 @@ giscus-widget::part(iframe) {
   min-height: 480px !important;
 }
 
-/* 시리즈 상자의 폰 분해도: 벌어져 있던 부품이 처음 한 번 조립된다 (--lift는 부품마다 다르다) */
+/* 시리즈 카드의 말 분해도(폰·룩·퀸): 벌어져 있던 부품이 처음 한 번 조립된다 (--lift는 부품마다 다르다) */
 @keyframes pawn-assemble {
   from {
     translate: 0 var(--lift);

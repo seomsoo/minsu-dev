@@ -1,11 +1,10 @@
 'use client';
 
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import { BLOG_CATEGORIES } from '@/lib/blog-categories';
-
-const CATEGORIES = [{ label: 'all', value: '' }, ...BLOG_CATEGORIES];
+import type { BLOG_CATEGORIES } from '@/lib/blog-categories';
+import { getSeries, isSeriesId } from '@/lib/blog-series';
 
 /** 흐려지는 끝의 폭(px). 휴대폰에서는 페이지 좌우 여백(24px)과 같다 */
 const FADE = 24;
@@ -15,9 +14,21 @@ const FADE = 24;
  * 스크롤 막대는 숨기고, 잘린 쪽 끝만 흐리게 해서 옆에 더 있다는 걸 보여 준다.
  * 휴대폰에서는 화면 양 끝까지 넓힌다.
  */
-export const CategoryFilter = () => {
+export const CategoryFilter = ({
+  categories: withPosts,
+}: {
+  /** 보이는 카테고리만 받는다: 공개 글이 있거나 시리즈가 있는 카테고리 (`getVisibleCategories`) */
+  categories: readonly (typeof BLOG_CATEGORIES)[number][];
+}) => {
+  const categories = [{ label: 'all', value: '' }, ...withPosts];
   const searchParams = useSearchParams();
-  const current = searchParams.get('category') ?? '';
+  const pathname = usePathname();
+  // 시리즈 목차에는 주소에 카테고리가 없다. 그 시리즈의 카테고리를 지금 위치로 둔다 (없으면 all로 보였다)
+  const seriesId = pathname.match(/^\/blog\/series\/([^/]+)/)?.[1];
+  const current =
+    seriesId && isSeriesId(seriesId)
+      ? getSeries(seriesId).category
+      : (searchParams.get('category') ?? '');
   const scroller = useRef<HTMLDivElement>(null);
   const [edges, setEdges] = useState({ left: false, right: false });
 
@@ -61,7 +72,7 @@ export const CategoryFilter = () => {
         aria-label="카테고리"
         className="flex w-max items-center gap-3 font-mono text-sm whitespace-nowrap"
       >
-        {CATEGORIES.map((cat, index) => (
+        {categories.map((cat, index) => (
           <span key={cat.value} className="flex items-center gap-3">
             {index > 0 && (
               <span className="text-border" aria-hidden>
