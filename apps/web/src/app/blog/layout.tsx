@@ -2,7 +2,7 @@ import { Suspense } from 'react';
 import { TopNav } from '@/components/ui/TopNav';
 import { ScrollToTop } from '@/components/ui/ScrollToTop';
 import { CategoryFilter } from '@/components/blog/CategoryFilter';
-import { getVisibleCategories } from '@/lib/blog';
+import { getPostCategories, getVisibleCategories } from '@/lib/blog';
 import Link from 'next/link';
 
 export default function BlogLayout({
@@ -21,7 +21,10 @@ export default function BlogLayout({
           </Link>
           <div className="min-w-0">
             <Suspense>
-              <CategoryFilter categories={getVisibleCategories()} />
+              <CategoryFilter
+                categories={getVisibleCategories()}
+                postCategories={getPostCategories()}
+              />
             </Suspense>
           </div>
         </div>

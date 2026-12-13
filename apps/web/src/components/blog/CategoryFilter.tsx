@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import type { BLOG_CATEGORIES } from '@/lib/blog-categories';
+import type { BLOG_CATEGORIES, BlogCategory } from '@/lib/blog-categories';
 import { getSeries, isSeriesId } from '@/lib/blog-series';
 
 /** 흐려지는 끝의 폭(px). 휴대폰에서는 페이지 좌우 여백(24px)과 같다 */
@@ -15,20 +15,29 @@ const FADE = 24;
  * 휴대폰에서는 화면 양 끝까지 넓힌다.
  */
 export const CategoryFilter = ({
-  categories: withPosts,
+  categories: visible,
+  postCategories,
 }: {
   /** 보이는 카테고리만 받는다: 공개 글이 있거나 시리즈가 있는 카테고리 (`getVisibleCategories`) */
   categories: readonly (typeof BLOG_CATEGORIES)[number][];
+  /** 글 주소(slug)마다 그 글의 카테고리 (`getPostCategories`) */
+  postCategories: Record<string, BlogCategory>;
 }) => {
-  const categories = [{ label: 'all', value: '' }, ...withPosts];
+  const categories = [{ label: 'all', value: '' }, ...visible];
   const searchParams = useSearchParams();
   const pathname = usePathname();
-  // 시리즈 목차에는 주소에 카테고리가 없다. 그 시리즈의 카테고리를 지금 위치로 둔다 (없으면 all로 보였다)
+  // 시리즈 목차와 글에는 주소에 카테고리가 없다. 그 페이지가 속한 카테고리를 지금 위치로 둔다
+  // (목차는 그 시리즈의 카테고리, 글은 그 글의 카테고리. 없으면 all로 보였다)
   const seriesId = pathname.match(/^\/blog\/series\/([^/]+)/)?.[1];
+  const slug = pathname.match(/^\/blog\/([^/]+)$/)?.[1];
   const current =
     seriesId && isSeriesId(seriesId)
       ? getSeries(seriesId).category
-      : (searchParams.get('category') ?? '');
+      : slug && postCategories[slug]
+        ? postCategories[slug]
+        : (searchParams.get('category') ?? '');
+  // 목록에서는 고른 탭이 지금 페이지 자체, 목차와 글에서는 그 페이지가 속한 탭이다
+  const ariaCurrent = pathname === '/blog' ? 'page' : 'true';
   const scroller = useRef<HTMLDivElement>(null);
   const [edges, setEdges] = useState({ left: false, right: false });
 
@@ -40,7 +49,7 @@ export const CategoryFilter = ({
       setEdges({ left: el.scrollLeft > 1, right: el.scrollLeft < max - 1 });
     };
     // 고른 카테고리가 보이도록 가로로만 맞춘다 (페이지가 위아래로 움직이지 않게)
-    const active = el.querySelector<HTMLElement>('[aria-current="page"]');
+    const active = el.querySelector<HTMLElement>('[aria-current]');
     if (active) {
       const left =
         active.offsetLeft - (el.clientWidth - active.offsetWidth) / 2;
@@ -81,7 +90,7 @@ export const CategoryFilter = ({
             )}
             <Link
               href={cat.value ? `/blog?category=${cat.value}` : '/blog'}
-              aria-current={current === cat.value ? 'page' : undefined}
+              aria-current={current === cat.value ? ariaCurrent : undefined}
               className={`transition-colors ${
                 current === cat.value
                   ? 'text-text-primary font-semibold'

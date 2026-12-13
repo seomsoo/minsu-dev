@@ -20,6 +20,16 @@ export function getPostsByCategory(category: BlogCategory) {
   return getAllPosts().filter((post) => post.category === category);
 }
 
+/**
+ * 글 주소(slug)마다 그 글의 카테고리. 글 페이지에서 카테고리 줄의 지금 위치를 정한다.
+ * 카테고리 줄은 클라이언트 컴포넌트라 글 목록 전체 대신 이 짝만 넘긴다
+ */
+export function getPostCategories(): Record<string, BlogCategory> {
+  return Object.fromEntries(
+    getAllPosts().map((post) => [post.slug, post.category]),
+  );
+}
+
 export function getPostsByMaybeCategory(category: string | undefined) {
   return category && isBlogCategory(category)
     ? getPostsByCategory(category)
