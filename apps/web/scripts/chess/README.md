@@ -25,16 +25,27 @@ python3 -m venv /tmp/chess-venv
 
 흰 칸이 너무 차갑거나 검은 칸이 너무 어두우면 `build_assets.py` 위쪽의 상수를 바꾸고 다시 실행한다.
 
-| 상수 | 대상 |
-| --- | --- |
-| `LIGHT_SQUARE`, `DARK_SQUARE` | 흰 칸, 검은 칸 |
-| `FRAME`, `GROOVE` | 테두리, 칸과 테두리 사이 홈 |
-| `WHITE_PIECE`, `BLACK_PIECE` | 백 말, 흑 말 |
-| `WARM` | 흰색에 섞는 따뜻한 기운 |
+| 상수                          | 대상                        |
+| ----------------------------- | --------------------------- |
+| `LIGHT_SQUARE`, `DARK_SQUARE` | 흰 칸, 검은 칸              |
+| `FRAME`, `GROOVE`             | 테두리, 칸과 테두리 사이 홈 |
+| `WHITE_PIECE`, `BLACK_PIECE`  | 백 말, 흑 말                |
+| `WARM`                        | 흰색에 섞는 따뜻한 기운     |
 
 각 값은 `(가장 어두운 결, 가장 밝은 결)`의 밝기(0~1)다. 범위를 좁히면 나뭇결이 옅어지고, 넓히면 진해진다.
 
-에셋을 다시 만들었으면 `src/components/chess/ChessHero.tsx`의 `ASSET_VERSION`을 1 올린다. 파일 이름이 그대로라 올리지 않으면 브라우저가 캐시된 예전 파일을 쓴다.
+에셋을 다시 만들었으면 `src/components/chess/constants.ts`의 `ASSET_VERSION`을 1 올린다. 파일 이름이 그대로라 올리지 않으면 브라우저가 캐시된 예전 파일을 쓴다.
+
+## 포스터
+
+3D가 준비되기 전에는 같은 장면을 캡처한 그림(`poster-landscape.webp`, `poster-portrait.webp`)을 보여 준다. 판·말·조명이나 대기 카메라 각도(`IDLE_FIT`, `IDLE_DIRECTION`)를 바꿨으면 다시 캡처하고 `ASSET_VERSION`을 올린다.
+
+프로덕션 빌드를 띄워 두고 실행한다. Node 22 이상과 Chrome이 필요하다.
+
+```bash
+pnpm build && pnpm start
+node scripts/chess/capture_poster.mjs http://localhost:3000
+```
 
 ## 소리
 

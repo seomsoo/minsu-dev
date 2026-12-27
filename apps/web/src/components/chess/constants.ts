@@ -31,6 +31,19 @@ export const NAMES: Record<PieceType, string> = {
 export const TYPES = Object.keys(NAMES) as PieceType[];
 export const modelUrl = (name: string) => asset(`${name}.glb`);
 
+/** 첫 화면을 그리는 데 필요한 파일. Hero와 3D 코드가 같은 목록을 미리 받는다 */
+export const MODEL_URLS = [...Object.values(NAMES), 'board'].map(modelUrl);
+export const BOARD_MAP_URL = asset('textures/board.webp');
+export const PIECE_COLOR_URLS = [
+  asset('textures/white.jpg'),
+  asset('textures/black.jpg'),
+];
+/** 말 종류별 굴곡(normal)·음영/거칠기(orm) 맵. TYPES 순서대로 두 장씩 */
+export const PIECE_MAP_URLS = TYPES.flatMap((type) => [
+  asset(`textures/${NAMES[type]}-normal.jpg`),
+  asset(`textures/${NAMES[type]}-orm.jpg`),
+]);
+
 export const FILES = 'abcdefgh';
 const BACK_RANK: PieceType[] = ['r', 'n', 'b', 'q', 'k', 'b', 'n', 'r'];
 
@@ -69,3 +82,31 @@ export function positionToSquare(x: number, z: number): string | null {
   if (file < 0 || file > 7 || rank < 0 || rank > 7) return null;
   return `${FILES[file]}${rank + 1}`;
 }
+
+export type Fit = {
+  /** 가로 화면에서 판이 차지할 화면 폭의 비율 */
+  width: number;
+  /** 세로 화면(모바일)에서 판이 차지할 화면 폭의 비율 */
+  portraitWidth: number;
+  /** 기울어진 판과 말이 넘지 않을 화면 높이의 비율 */
+  height: number;
+  /**
+   * 그 각도에서 본 판(말 포함)의 세로 절반 크기. 위에서 내려다볼수록 판의 깊이가
+   * 정면으로 보여서 커진다
+   */
+  depth: number;
+  /** 판의 가로 절반 크기. 테두리 포함 한 변 10에 여유를 조금 둔다 */
+  halfWidth: number;
+};
+
+/**
+ * 대기: 타이포(minsu, seo)가 숨 쉴 자리를 남기도록 작게.
+ * 노트북처럼 가로로 넓고 세로가 낮은 화면에서는 높이 기준이 판 크기를 정한다.
+ */
+export const IDLE_FIT: Fit = {
+  width: 0.46,
+  portraitWidth: 0.9,
+  height: 0.5,
+  depth: 4.4,
+  halfWidth: 5.4,
+};

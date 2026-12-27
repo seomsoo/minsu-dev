@@ -6,6 +6,16 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
+        // 주소에 버전(?v=)이 붙어 있어 다시 확인할 필요가 없다. 파일을 바꾸면 ASSET_VERSION을 올린다
+        source: '/chess/:path*',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=31536000, immutable',
+          },
+        ],
+      },
+      {
         source: '/:path(giscus-.*\\.css)',
         headers: [
           {

@@ -50,6 +50,7 @@ export function Game({
   onExit,
   onSpotlight,
   onStatus,
+  onReady,
 }: {
   active: boolean;
   onEnter: () => void;
@@ -58,6 +59,8 @@ export function Game({
   onSpotlight: (on: boolean) => void;
   /** 판 아래 설명 줄에 쓸 대국 상태. 체스 책의 판 그림 설명처럼 짧게 */
   onStatus?: (status: string | null) => void;
+  /** 판이 처음으로 화면에 그려졌을 때 */
+  onReady?: (enter: () => void) => void;
 }) {
   const [chess] = useState(() => new Chess());
   const [pieces, setPieces] = useState<Piece[]>(START);
@@ -210,6 +213,16 @@ export function Game({
     else report();
     onEnter();
   };
+
+  // 모델·텍스처를 다 불러와도 첫 장면은 셰이더를 준비하느라 늦을 수 있다.
+  // 두 번째로 그릴 차례가 왔다면 첫 장면은 이미 화면에 있다
+  const frames = useRef(0);
+  useFrame(() => {
+    if (frames.current >= 2) return;
+    frames.current++;
+    if (frames.current === 2) onReady?.(enter);
+    else invalidate();
+  });
 
   const exit = () => {
     drag.current = null;

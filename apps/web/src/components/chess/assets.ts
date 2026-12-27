@@ -3,9 +3,11 @@ import { useMemo } from 'react';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {
-  NAMES,
+  BOARD_MAP_URL,
+  MODEL_URLS,
+  PIECE_COLOR_URLS,
+  PIECE_MAP_URLS,
   TYPES,
-  asset,
   modelUrl,
   type Color,
   type PieceType,
@@ -66,16 +68,9 @@ const PIECE_MAP_KEYS = TYPES.flatMap((type) => [
   `${type}-normal`,
   `${type}-orm`,
 ]);
-const PIECE_MAP_URLS = TYPES.flatMap((type) => [
-  asset(`textures/${NAMES[type]}-normal.jpg`),
-  asset(`textures/${NAMES[type]}-orm.jpg`),
-]);
 
 export function usePieceMaterials() {
-  const [white, black] = useLoader(ColorTextureLoader, [
-    asset('textures/white.jpg'),
-    asset('textures/black.jpg'),
-  ]);
+  const [white, black] = useLoader(ColorTextureLoader, PIECE_COLOR_URLS);
   const loaded = useLoader(THREE.TextureLoader, PIECE_MAP_URLS);
   const maps = useMemo(
     () => Object.fromEntries(PIECE_MAP_KEYS.map((key, i) => [key, loaded[i]])),
@@ -107,6 +102,11 @@ export function usePieceMaterials() {
   }, [white, black, maps]);
 }
 
-for (const name of [...Object.values(NAMES), 'board']) {
-  useLoader.preload(GLTFLoader, modelUrl(name));
-}
+/**
+ * 컴포넌트 안의 useLoader는 앞의 것이 끝나야 다음 것을 요청한다. 한꺼번에 시작해 두지 않으면
+ * 모델 → 판 → 말 색 → 말 굴곡 순서로 줄을 선다. 인자가 useLoader를 부를 때와 같아야 그 결과를 쓴다
+ */
+for (const url of MODEL_URLS) useLoader.preload(GLTFLoader, url);
+useLoader.preload(ColorTextureLoader, BOARD_MAP_URL);
+useLoader.preload(ColorTextureLoader, PIECE_COLOR_URLS);
+useLoader.preload(THREE.TextureLoader, PIECE_MAP_URLS);

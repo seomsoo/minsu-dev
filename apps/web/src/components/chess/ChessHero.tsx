@@ -5,7 +5,7 @@ import { Canvas, useFrame, useLoader, useThree } from '@react-three/fiber';
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { ColorTextureLoader, useGeometry } from './assets';
-import { asset } from './constants';
+import { BOARD_MAP_URL, IDLE_FIT, type Fit } from './constants';
 import { Game } from './Game';
 
 /**
@@ -18,7 +18,7 @@ const LITE =
 
 function Board() {
   const geometry = useGeometry('board');
-  const map = useLoader(ColorTextureLoader, asset('textures/board.webp'));
+  const map = useLoader(ColorTextureLoader, BOARD_MAP_URL);
   // 반사 재질은 메시의 로컬 +Z를 반사면의 법선으로 본다.
   // 판은 +Y가 위라서, 형상을 미리 돌려 두고 메시를 반대로 돌려 원위치시킨다
   const reflectorGeometry = useMemo(
@@ -45,45 +45,21 @@ function Board() {
   );
 }
 
-type Fit = {
-  /** 가로 화면에서 판이 차지할 화면 폭의 비율 */
-  width: number;
-  /** 세로 화면(모바일)에서 판이 차지할 화면 폭의 비율 */
-  portraitWidth: number;
-  /** 기울어진 판과 말이 넘지 않을 화면 높이의 비율 */
-  height: number;
-  /**
-   * 그 각도에서 본 판(말 포함)의 세로 절반 크기. 위에서 내려다볼수록 판의 깊이가
-   * 정면으로 보여서 커진다
-   */
-  depth: number;
-};
-
-/**
- * 대기: 타이포(minsu, seo)가 숨 쉴 자리를 남기도록 작게.
- * 노트북처럼 가로로 넓고 세로가 낮은 화면에서는 높이 기준이 판 크기를 정한다.
- */
-const IDLE_FIT: Fit = {
-  width: 0.46,
-  portraitWidth: 0.9,
-  height: 0.5,
-  depth: 4.4,
-};
 /** 대국: 타이포가 흐려지니 크게. 단 위·아래가 잘리지 않게 */
 const PLAY_FIT: Fit = {
   width: 0.62,
   portraitWidth: 0.98,
   height: 0.9,
   depth: 5.6,
+  halfWidth: 5.4,
 };
 
 /** 화면 비율에 맞춰 판이 정해진 비율만큼 보이도록 카메라 거리를 정한다 */
 function fitDistance(fov: number, aspect: number, fit: Fit) {
   const vHalf = THREE.MathUtils.degToRad(fov / 2);
   const hHalf = Math.atan(Math.tan(vHalf) * aspect);
-  // 판은 테두리 포함 한 변 10
   const widthShare = aspect < 1 ? fit.portraitWidth : fit.width;
-  const byWidth = 5.4 / (Math.tan(hHalf) * widthShare);
+  const byWidth = fit.halfWidth / (Math.tan(hHalf) * widthShare);
   const byHeight = fit.depth / (Math.tan(vHalf) * fit.height);
   return Math.max(byWidth, byHeight);
 }
@@ -381,17 +357,13 @@ function CaptionAnchor({
 
   useFrame(() => {
     if (!onCaptionTop) return;
+    // 카메라의 새 위치는 그릴 때 반영된다. 미리 반영하지 않으면 첫 프레임에 설명 줄이 화면 맨 아래로 튄다
+    camera.updateMatrixWorld();
     projected.copy(edge).project(camera);
     const y = ((1 - projected.y) / 2) * size.height + CAPTION_GAP;
     // 다가가서 판이 커져도 설명 줄이 화면 밖으로 나가지 않게
     onCaptionTop(Math.min(y, size.height - 40));
   });
-  return null;
-}
-
-/** Suspense 안에 두면 모델·텍스처를 다 불러온 뒤에야 그려진다. 그 순간을 알린다 */
-function Ready({ onReady }: { onReady?: () => void }) {
-  useEffect(() => onReady?.(), [onReady]);
   return null;
 }
 
@@ -402,14 +374,17 @@ export function ChessHero({
   onStatus,
   onCaptionTop,
   onReady,
+  live,
 }: {
   onPlayingChange?: (playing: boolean) => void;
   /** 대국 상태 한 줄 (예: White to move). 대기 중에는 null */
   onStatus?: (status: ChessStatus) => void;
   /** 판 아래 설명 줄이 놓일 세로 위치(px). React를 다시 그리지 않도록 요소를 직접 옮기는 데 쓴다 */
   onCaptionTop?: (top: number) => void;
-  /** 판과 말을 다 불러와 처음 그릴 수 있게 됐을 때 */
-  onReady?: () => void;
+  /** 판이 처음으로 화면에 그려졌을 때. 받은 enter를 부르면 판을 누른 것처럼 다가간다 */
+  onReady?: (enter: () => void) => void;
+  /** 포스터에서 3D로 다 바뀌었는지. 그 전에는 겹쳐 보이지 않게 기울지 않는다 */
+  live: boolean;
 }) {
   // 판을 누르면 다가가서 둘 수 있게 되고, 판 바깥을 누르면 물러난다
   const [playing, setPlaying] = useState(false);
@@ -446,8 +421,7 @@ export function ChessHero({
       <Suspense fallback={null}>
         <Lights dimmed={dimmed} />
         <CaptionAnchor onCaptionTop={onCaptionTop} />
-        <Ready onReady={onReady} />
-        <Tilt locked={playing}>
+        <Tilt locked={playing || !live}>
           <Board />
           <Game
             active={playing}
@@ -455,6 +429,7 @@ export function ChessHero({
             onExit={() => setMode(false)}
             onSpotlight={setDimmed}
             onStatus={onStatus}
+            onReady={onReady}
           />
         </Tilt>
       </Suspense>
