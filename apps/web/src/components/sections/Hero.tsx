@@ -12,6 +12,7 @@ import {
   PIECE_MAP_URLS,
 } from '../chess/constants';
 import { POSTER, POSTER_RATIO, POSTER_WIDTH } from '../chess/poster';
+import { Snow } from '../ui/Snow';
 import { ThemeToggle } from '../ui/ThemeToggle';
 
 const LINKS = [
@@ -146,6 +147,9 @@ export const Hero = ({ nextPageLetters }: { nextPageLetters: string }) => {
             seo
           </span>
         </m.div>
+
+        {/* 먼 눈은 타이포 앞, 판 뒤로 내린다. 3D를 켜는 동안 끊기지 않게 다 바뀐 뒤에 시작한다 */}
+        {(live || failed) && <Snow layer="back" />}
       </m.div>
 
       {/* 판은 거대한 타이포 앞, 메뉴 뒤에 놓인다. 포스터 → 3D → 포스터를 누르는 면 순서로 겹친다 */}
@@ -196,6 +200,15 @@ export const Hero = ({ nextPageLetters }: { nextPageLetters: string }) => {
           className="absolute top-1/2 left-1/2 z-[16] w-(--poster-width) -translate-x-1/2 -translate-y-1/2 cursor-pointer"
         />
       )}
+
+      {/* 가까운 눈은 판 앞으로 지나간다. 두는 동안에는 말을 가리지 않게 거둔다 */}
+      <div
+        className={`pointer-events-none absolute inset-0 z-[17] transition-opacity duration-700 ${
+          playing ? 'opacity-0' : 'opacity-100'
+        }`}
+      >
+        {(live || failed) && <Snow layer="front" />}
+      </div>
 
       {/*
         체스 책의 판 그림 아래 설명 줄처럼 판 바로 밑에 한 줄을 둔다.

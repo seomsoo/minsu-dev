@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import type { BlogSeries } from '@/lib/blog-series';
+import { SnowCap } from '../ui/SnowCap';
 import { TiltedPiece } from './TiltedPiece';
 
 /**
@@ -56,6 +57,7 @@ export function SeriesRank({ series }: { series: readonly BlogSeries[] }) {
         aria-hidden
         className="border-text-primary pointer-events-none absolute inset-0 border"
       />
+      <SnowCap />
     </nav>
   );
 }

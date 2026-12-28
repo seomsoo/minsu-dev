@@ -11,7 +11,7 @@ const fadeInUp = {
 
 export const Info = () => {
   return (
-    <div className="bg-background px-6 py-10 pb-20">
+    <div className="px-6 py-10 pb-20">
       <div className="mx-auto font-mono md:max-w-300 md:pt-8 2xl:max-w-11/12 2xl:pt-20">
         <m.div
           {...fadeInUp}

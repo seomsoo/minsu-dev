@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { Snow } from '@/components/ui/Snow';
 import { TopNav } from '@/components/ui/TopNav';
 import { Info } from '@/components/sections/Info';
 
@@ -9,7 +10,8 @@ export const metadata: Metadata = {
 
 export default function AboutPage() {
   return (
-    <main className="bg-background min-h-screen">
+    <main className="bg-background isolate min-h-screen">
+      <Snow layer="page" />
       <TopNav />
       <Info />
     </main>
