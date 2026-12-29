@@ -23,6 +23,9 @@ const GAP = 2;
 const TRAIL = 2.5;
 const TRAIL_BUMP = 5;
 
+/** 눈사람을 처음부터 놓아 두는 더미의 최소 폭 */
+const WIDE = 700;
+
 const MAX_BALLS = 5;
 const MIN_RADIUS = 5;
 /** 다 큰 눈덩이의 반지름 */
@@ -96,7 +99,12 @@ export type Ball = {
   lost: boolean;
   /** 멈춰 있은 시간(초) */
   rest: number;
+  /** 처음부터 놓여 있던 것. 건드리기 전까지는 녹지 않는다 */
+  placed: boolean;
 };
+
+const isMelting = (ball: Ball) =>
+  ball.rest > REST_SECONDS && !ball.head && !ball.placed;
 
 export type Crumb = {
   kind: 'snow' | 'coal' | 'carrot' | 'twig';
@@ -111,8 +119,32 @@ export type Crumb = {
 
 export type SnowPile = ReturnType<typeof createSnowPile>;
 
-/** full이면 처음부터 다 쌓인 모습으로 만든다 */
-export const createSnowPile = (width: number, full = false) => {
+const createBall = (
+  ball: Pick<Ball, 'x' | 'y' | 'r' | 'max'> & Partial<Ball>,
+): Ball => ({
+  vx: 0,
+  vy: 0,
+  angle: random(0, Math.PI * 2),
+  spin: 0,
+  head: 0,
+  headX: 0,
+  headY: 0,
+  face: 0,
+  dropped: false,
+  lost: false,
+  rest: 0,
+  placed: false,
+  ...ball,
+});
+
+type PileOptions = {
+  /** 처음부터 다 쌓인 모습으로 만든다 */
+  full: boolean;
+  /** 눈사람 옆에 눈덩이 두 개를 놓아, 쌓으면 눈사람이 되는 것을 짐작하게 한다 */
+  loose: boolean;
+};
+
+export const createSnowPile = (width: number, { full, loose }: PileOptions) => {
   // 좁은 화면에서는 얇게 쌓이고 굴곡도 촘촘하다
   const scale = Math.min(Math.max(width / 730, 0.55), 1);
   const depth = 26 * scale;
@@ -197,6 +229,31 @@ export const createSnowPile = (width: number, full = false) => {
     return sum / Math.max(to - from + 1, 1) + r * 0.82;
   };
 
+  /** 처음에 놓여 있는 것. 크기는 다 큰 눈덩이를 1로 잰다 */
+  const place = (x: number, size: number, head = 0) => {
+    const r = maxRadius * size;
+    balls.push(
+      createBall({
+        x,
+        y: groundAt(x, r),
+        r,
+        max: maxRadius,
+        head: r * head,
+        face: head && 1,
+        rest: 1,
+        placed: true,
+      }),
+    );
+  };
+  // 블로그 제목과 메뉴 사이의 빈 곳이다. 좁은 화면은 메뉴가 바로 위에 있어 가리게 되므로 놓지 않는다
+  if (width >= WIDE) {
+    place(150, 0.8, 0.72);
+    if (loose) {
+      place(216, 0.66);
+      place(251, 0.42);
+    }
+  }
+
   /** from~to 사이의 눈을 floorAt 높이까지 파내고, 파낸 양(px²)을 돌려준다 */
   const carve = (
     from: number,
@@ -258,6 +315,7 @@ export const createSnowPile = (width: number, full = false) => {
         // 눈사람은 밀리지 않는다
         if (ball.head || ball.lost || hovered === ball) continue;
         ball.rest = 0;
+        ball.placed = false;
         if (sideways && bx * side > -ball.r * 0.5) {
           // 옆으로 밀 때는 커서 바로 앞에 둔다. 위로도 밀면 커서가 눈덩이 밑으로 빠져나간다
           const next = x + side * Math.sqrt(contact ** 2 - by * by);
@@ -317,25 +375,15 @@ export const createSnowPile = (width: number, full = false) => {
         if (loose.length >= MAX_BALLS) {
           const oldest = loose.reduce((a, b) => (b.rest > a.rest ? b : a));
           oldest.rest = Math.max(oldest.rest, REST_SECONDS);
+          oldest.placed = false;
         }
         const bx = x + side * (GAP + MIN_RADIUS);
-        pushing = {
+        pushing = createBall({
           x: bx,
           y: Math.max(Math.min(groundAt(bx, MIN_RADIUS), y + MIN_RADIUS), 0),
-          vx: 0,
-          vy: 0,
           r: MIN_RADIUS,
           max: maxRadius * random(0.72, 1),
-          angle: random(0, Math.PI * 2),
-          spin: 0,
-          head: 0,
-          headX: 0,
-          headY: 0,
-          face: 0,
-          dropped: false,
-          lost: false,
-          rest: 0,
-        };
+        });
         balls.push(pushing);
         carried = 0;
       }
@@ -448,7 +496,7 @@ export const createSnowPile = (width: number, full = false) => {
       y: ball.y,
     };
     ball.vx = ball.vy = ball.spin = 0;
-    ball.lost = ball.dropped = false;
+    ball.lost = ball.dropped = ball.placed = false;
     pushing = hovered = null;
     // 집은 것은 맨 앞에 그린다
     balls = [...balls.filter((other) => other !== ball), ball];
@@ -587,7 +635,7 @@ export const createSnowPile = (width: number, full = false) => {
     ball.rest = Math.abs(ball.vx) < 5 ? ball.rest + dt : 0;
 
     // 오래 멈춰 있으면 쌓이는 눈에 묻히듯 더미로 돌아간다
-    if (ball.rest > REST_SECONDS && !ball.head) {
+    if (isMelting(ball)) {
       const next = ball.r - 1.5 * dt;
       deposit(ball.x, Math.PI * (ball.r ** 2 - next ** 2));
       ball.r = next;
@@ -723,9 +771,7 @@ export const createSnowPile = (width: number, full = false) => {
       held !== null ||
       moving > 0.15 ||
       crumbs.length > 0 ||
-      balls.some(
-        (ball) => ball.rest < 0.5 || (ball.rest > REST_SECONDS && !ball.head),
-      )
+      balls.some((ball) => ball.rest < 0.5 || isMelting(ball))
     );
   };
 

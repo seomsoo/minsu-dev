@@ -324,6 +324,9 @@ export const SnowCapCanvas = () => {
     if (!canvas || !ctx) return;
     // 움직임 줄이기를 켠 사람에게는 다 쌓인 모습만 보인다
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // 손가락으로는 눈덩이를 집을 수 없어서 눈사람만 보인다
+    const canGrab =
+      !still && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
     const dpr = Math.min(window.devicePixelRatio, 2);
 
     let pile: SnowPile | null = null;
@@ -364,7 +367,7 @@ export const SnowCapCanvas = () => {
       canvas.width = Math.round(canvas.clientWidth * dpr);
       canvas.height = Math.round(canvas.clientHeight * dpr);
       if (pile?.width !== width) {
-        pile = createSnowPile(width, still);
+        pile = createSnowPile(width, { full: still, loose: canGrab });
         look = createLook(canvas, width, dpr);
       }
       redraw();
