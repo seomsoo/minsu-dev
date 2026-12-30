@@ -409,6 +409,13 @@ export function Game({
     else setCursor(isMine(piece) ? 'grab' : '');
   };
   const leave = () => setCursor('');
+  // 판 위에 커서를 둔 채 다른 페이지로 넘어가면 나감 이벤트가 오지 않는다. 손가락 커서가 남지 않게 되돌린다
+  useEffect(
+    () => () => {
+      document.body.style.cursor = '';
+    },
+    [],
+  );
 
   /** 지금 집을 수 있는 말: 내 말이고 내 차례일 때 */
   const isMine = (piece: Piece) =>
