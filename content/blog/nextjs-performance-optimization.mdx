@@ -2,6 +2,7 @@
 title: Next.js에서 성능 최적화 해보기
 slug: nextjs-performance-optimization
 date: 2026-02-13
+updated: 2026-12-30
 description: SSR prefetch와 폰트, 번들 최적화로 Lighthouse 점수 개선
 category: dev
 tags:
@@ -42,7 +43,7 @@ Lighthouse 점수만 보고는 어디가 문제인지 감이 안 잡혔다. 그�
 
 왜 이렇게 됐는지 보니 모임 찾기 페이지가 사실상 **CSR(Client-Side Rendering) 구조**였다. 페이지 컴포넌트 자체는 서버 컴포넌트였지만 데이터를 가져오는 로직은 전부 클라이언트 컴포넌트 안에 있었다. 서버는 레이아웃과 빈 컨테이너만 렌더링하고 실제 콘텐츠는 클라이언트에서 채우고 있었던 것이다.
 
-**두 번째는 폰트 파일 크기였다.** Pretendard 폰트를 `next/font/local`로 직접 호스팅하고 있었는데 한국어 폰트라서 파일 하나가 약 780KB나 됐다. 이걸 5개 weight(Light, Regular, Medium, SemiBold, Bold)로 불러오고 있었으니 폰트만 약 3.9MB를 다운로드하고 있었다. 폰트 파일이 렌더링 블로킹 리소스로 잡혀서 다운로드가 끝날 때까지 텍스트가 화면에 표시되지 않고 있었다.
+**두 번째는 폰트 파일 크기였다.** Pretendard 폰트를 `next/font/local`로 직접 호스팅하고 있었는데 한국어 폰트라서 파일 하나가 약 780KB나 됐다. 이걸 5개 weight(Light, Regular, Medium, SemiBold, Bold)로 불러오고 있었으니 폰트만 약 3.9MB를 다운로드하고 있었다. 글자는 시스템 폰트로 먼저 보였지만 다운로드가 끝나야 Pretendard로 바뀌었다.
 
 **세 번째는 번들 크기였다.** framer-motion 라이브러리가 전체 모듈을 포함한 채로 번들에 들어가 있었다. `@next/bundle-analyzer`로 트리맵을 확인해보니 framer-motion이 `proxy.mjs` 포함 245개 모듈을 끌고 오고 있었다. 실제로 쓰는 건 간단한 DOM 애니메이션뿐인데 필요 없는 코드까지 전부 같이 내려가고 있었다.
 
@@ -509,7 +510,7 @@ images: {
 
 최적화 작업 후 Lighthouse를 다시 돌려봤다.
 
-- **Lighthouse Performance**: 78 → 99
+- **Lighthouse Performance**: 76 → 99
 - **LCP**: 4s → 0.9s
 
 <img

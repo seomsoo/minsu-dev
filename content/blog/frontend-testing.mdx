@@ -642,7 +642,7 @@ test('마이페이지에서 탭을 전환할 수 있다', async ({
 > ### CI에서 브랜치별 차등 실행
 
 E2E를 매번 3개 브라우저로 모두 돌리면 시간이 걸린다.
-`dev` 브랜치 PR에서는 Chromium + Mobile Chrome만 `main` 병합 전에는 WebKit까지 추가했다.
+`dev` 브랜치 PR에서는 Chromium + Mobile Chrome만 돌리고, `main` 병합 전에는 WebKit까지 추가했다.
 
 ```yaml
 - name: Run E2E tests (dev branch)
