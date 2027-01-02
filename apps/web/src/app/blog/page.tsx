@@ -3,6 +3,7 @@ import { isBlogCategory } from '@/lib/blog-categories';
 import { getPostsByMaybeCategory } from '@/lib/blog';
 import { BLOG_SERIES } from '@/lib/blog-series';
 import { PostCard } from '@/components/blog/PostCard';
+import { PostList } from '@/components/blog/PostList';
 import { SeriesCard } from '@/components/blog/SeriesCard';
 import { SeriesRank } from '@/components/blog/SeriesRank';
 
@@ -33,7 +34,11 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
       {posts.length === 0 ? (
         <p className="text-text-secondary">아직 작성된 글이 없습니다.</p>
       ) : (
-        posts.map((post) => <PostCard key={post.slug} post={post} />)
+        <PostList>
+          {posts.map((post) => (
+            <PostCard key={post.slug} post={post} />
+          ))}
+        </PostList>
       )}
     </div>
   );

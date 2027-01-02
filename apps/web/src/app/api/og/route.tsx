@@ -61,7 +61,6 @@ export async function GET(request: NextRequest) {
         style={{
           display: 'flex',
           flexDirection: 'column',
-          gap: '16px',
           flex: 1,
           justifyContent: 'center',
         }}
@@ -77,18 +76,6 @@ export async function GET(request: NextRequest) {
         >
           {post?.title ?? 'Blog'}
         </h1>
-        {post?.description && (
-          <p
-            style={{
-              fontSize: '24px',
-              color: '#6b6b6b',
-              margin: 0,
-              lineHeight: 1.4,
-            }}
-          >
-            {post.description}
-          </p>
-        )}
       </div>
 
       <div
