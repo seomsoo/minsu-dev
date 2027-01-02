@@ -65,6 +65,5 @@ export function createBlogPostJsonLd(post: Post) {
       ...AUTHOR,
     },
     url: getBlogPostUrl(post.slug),
-    keywords: post.tags,
   };
 }

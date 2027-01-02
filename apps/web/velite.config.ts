@@ -16,7 +16,6 @@ const posts = defineCollection({
       updated: s.isodate().optional(),
       description: s.string().max(300),
       category: s.enum(BLOG_CATEGORY_VALUES),
-      tags: s.array(s.string()).default([]),
       series: s.enum(SERIES_IDS).optional(),
       seriesStage: s.number().int().optional(),
       seriesOrder: s.number().int().min(0).max(999).optional(),

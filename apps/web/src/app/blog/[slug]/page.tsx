@@ -68,20 +68,9 @@ export default async function PostPage({ params }: PostPageProps) {
           <h1 className="text-2xl font-bold md:text-3xl">
             {stripSeriesPrefix(post.title)}
           </h1>
-          <div className="flex items-center justify-between">
-            {post.tags.length > 0 && (
-              <div className="mt-3 flex flex-wrap gap-2">
-                {post.tags.map((tag) => (
-                  <span key={tag} className="text-text-secondary text-xs">
-                    #{tag}
-                  </span>
-                ))}
-              </div>
-            )}
-            <time className="text-text-secondary mt-2 block min-w-20 text-xs text-nowrap sm:text-sm">
-              {new Date(post.date).toLocaleDateString('ko-KR')}
-            </time>
-          </div>
+          <time className="text-text-secondary mt-3 block text-xs sm:text-sm">
+            {new Date(post.date).toLocaleDateString('ko-KR')}
+          </time>
         </header>
         <div className="prose">
           <MDXContent code={post.body} />
